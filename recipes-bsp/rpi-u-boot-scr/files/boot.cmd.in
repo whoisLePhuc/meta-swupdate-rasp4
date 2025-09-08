@@ -1,0 +1,11 @@
+saveenv                                    # Save environment
+fdt addr ${fdt_addr} && fdt get value bootargs /chosen bootargs  # Load device tree args
+if env exists partition; then             # Check if partition variable exists
+     echo Booting from mmcblk0p${partition}; 
+else
+     setenv partition 2;                      # DEFAULT: Set partition=2 (primary)
+     echo partition not set, default to ${partition};
+fi
+load mmc 0:2 ${kernel_addr_r} boot/zImage  # Load kernel from partition 2
+setenv bootargs "${bootargs} root=/dev/mmcblk0p2"  # Set root to partition 2
+bootz ${kernel_addr_r} - ${fdt_addr}      # Boot from partition 2
